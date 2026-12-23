@@ -343,9 +343,9 @@ async function loadStatistics() {
 async function loadHealth() {
   try {
     await api("/api/health");
-    $("health").textContent = "● System ready";
+    $("health").textContent = "SYSTEM REDY";
   } catch {
-    $("health").textContent = "● System unavailable — check the server log";
+    $("health").textContent = "SYSTEM UNAVAILABLE";
   }
 }
 

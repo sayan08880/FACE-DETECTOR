@@ -1,190 +1,535 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AI Face Detector</title>
+  <title>FACEDETECTOR</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
+
 <body data-default-threshold="{{ config.DEFAULT_CONFIDENCE }}" data-max-mb="{{ config.MAX_UPLOAD_MB }}">
+
   <div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
 
   <header class="nav glass">
-    <a class="brand" href="#dashboard"><span class="logo" aria-hidden="true"></span>AI FACE DETECTOR</a>
-    <nav aria-label="Main">
-      <a href="#dashboard">Dashboard</a>
-      <a href="#detection">Detection</a>
-      <a href="#analytics">Analytics</a>
-      <a href="#history">History</a>
-      <a href="#about">About Model</a>
+    <a class="brand" href="#dashboard">
+      <span class="logo" aria-hidden="true"></span>
+      FACE DETECTOR
+    </a>
+
+    <nav aria-label="MAIN">
+      <a href="#dashboard">DASHBOARD</a>
+      <a href="#detection">DETECTION</a>
+      <a href="#analytics">ANALYTICS</a>
+      <a href="#history">HISTORY</a>
+      <a href="#about">ABOUT MODEL</a>
     </nav>
   </header>
 
   <main>
-    <!-- Dashboard -->
+
+    <!-- DASHBOARD -->
     <section class="page" id="page-dashboard">
+
       <div class="hero">
-        <p class="eyebrow" id="health">Checking system…</p>
+        <p class="eyebrow" id="health">CHECKING SYSTEM</p>
+
         <h1>INTELLIGENT FACE DETECTION</h1>
-        <p class="sub">Advanced AI-powered face detection and visual analysis.</p>
-        <a class="btn primary" href="#detection">Start detecting</a>
+
+        <p class="sub">ADVANCED FACE DETECTION VISUAL ANALYSIS</p>
+
+        <a class="btn primary" href="#detection">START DETECTING</a>
       </div>
+
       <div class="stats">
-        <div class="stat glass"><span>Images analysed</span><b id="dashImages">—</b></div>
-        <div class="stat glass"><span>Faces detected</span><b id="dashFaces">—</b></div>
-        <div class="stat glass"><span>Average confidence</span><b id="dashConf">—</b></div>
-        <div class="stat glass"><span>Average processing</span><b id="dashTime">—</b></div>
+
+        <div class="stat glass">
+          <span>IMAGES ANALYSED</span>
+          <b id="dashImages">—</b>
+        </div>
+
+        <div class="stat glass">
+          <span>FACES DETECTED</span>
+          <b id="dashFaces">—</b>
+        </div>
+
+        <div class="stat glass">
+          <span>AVERAGE CONFIDENCE</span>
+          <b id="dashConf">—</b>
+        </div>
+
+        <div class="stat glass">
+          <span>AVERAGE PROCESSING</span>
+          <b id="dashTime">—</b>
+        </div>
+
       </div>
-      <p class="note">Your images are processed in memory and never saved on the server. Only numbers go into the history.</p>
     </section>
 
-    <!-- Detection -->
+    <!-- DETECTION -->
     <section class="page" id="page-detection" hidden>
-      <h2>Detection</h2>
+
+      <h2>DETECTION</h2>
+
       <div class="split">
+
         <div class="glass card">
+
           <label class="drop" id="dropzone" for="fileInput">
+
             <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,image/jpeg,image/png" class="sr-only">
-            <img id="preview" alt="Selected image preview" hidden>
-            <span id="dropText"><strong>Drag and drop an image</strong><em>or browse · JPG or PNG, up to {{ config.MAX_UPLOAD_MB }} MB</em></span>
-          </label>
-          <div class="row between">
-            <span class="muted" id="fileMeta">No image selected</span>
-            <span class="row">
-              <button class="btn small" id="browseBtn" type="button">Browse image</button>
-              <button class="btn small" id="clearImageBtn" type="button" disabled>Clear image</button>
+
+            <img id="preview" alt="SELECTED IMAGE PREVIEW" hidden>
+
+            <span id="dropText">
+              <strong>DRAG AND DROP AN IMAGE</strong>
+              <em>OR BROWSE · JPG OR PNG, UP TO {{ config.MAX_UPLOAD_MB }} MB</em>
             </span>
+
+          </label>
+
+          <div class="row between">
+
+            <span class="muted" id="fileMeta">NO IMAGE SELECTED</span>
+
+            <span class="row">
+              <button class="btn small" id="browseBtn" type="button">
+                BROWSE IMAGE
+              </button>
+
+              <button class="btn small" id="clearImageBtn" type="button" disabled>
+                CLEAR IMAGE
+              </button>
+            </span>
+
           </div>
-          <div class="progress" id="progress" hidden><i id="progressBar"></i></div>
+
+          <div class="progress" id="progress" hidden>
+            <i id="progressBar"></i>
+          </div>
+
         </div>
 
         <div class="glass card">
-          <div class="row between"><label for="slider"><strong>Confidence threshold</strong></label>
-            <span class="row"><input type="number" id="thresholdInput" min="5" max="95" step="1" aria-label="Threshold percent"><span>%</span></span></div>
+
+          <div class="row between">
+
+            <label for="slider">
+              <strong>CONFIDENCE THRESHOLD</strong>
+            </label>
+
+            <span class="row">
+              <input type="number" id="thresholdInput" min="5" max="95" step="1" aria-label="THRESHOLD PERCENT">
+              <span>%</span>
+            </span>
+
+          </div>
+
           <input type="range" id="slider" min="5" max="95" step="1">
-          <div class="chips" id="presets" role="group" aria-label="Confidence presets">
-            {% for p in config.CONFIDENCE_PRESETS %}<button type="button" class="chip" data-value="{{ (p * 100) | round | int }}">{{ (p * 100) | round | int }}%</button>{% endfor %}
+
+          <div class="chips" id="presets" role="group" aria-label="CONFIDENCE PRESETS">
+
+            {% for p in config.CONFIDENCE_PRESETS %}
+            <button type="button" class="chip" data-value="{{ (p * 100) | round | int }}">
+              {{ (p * 100) | round | int }}%
+            </button>
+            {% endfor %}
+
           </div>
-          <p class="note">Confidence is the model's detection score. It is not a guaranteed real-world accuracy.</p>
+
+          
+
           <div class="row">
-            <button class="btn primary" id="detectBtn" type="button" disabled>Detect Faces</button>
-            <button class="btn" id="compareBtn" type="button" disabled>Compare thresholds</button>
-            <button class="btn" id="resetBtn" type="button">Reset</button>
+
+            <button class="btn primary" id="detectBtn" type="button" disabled>
+              DETECT FACES
+            </button>
+
+            <button class="btn" id="compareBtn" type="button" disabled>
+              COMPARE THRESHOLDS
+            </button>
+
+            <button class="btn" id="resetBtn" type="button">
+              RESET
+            </button>
+
           </div>
+
           <div class="row">
-            <button class="btn danger small" id="clearSessionBtn" type="button">Clear Session</button>
-            <span class="muted">Removes images from this tab. History is kept.</span>
+
+            <button class="btn danger small" id="clearSessionBtn" type="button">
+              CLEAR SESSION
+            </button>
+
+            <span class="muted">
+              REMOVES IMAGES FROM THIS TAB. HISTORY IS KEPT.
+            </span>
+
           </div>
+
           <p class="status" id="status" role="status" aria-live="polite"></p>
+
         </div>
+
       </div>
 
       <div id="results" hidden>
+
         <div class="stats">
-          <div class="stat glass"><span>Faces detected</span><b id="resFaces">—</b></div>
-          <div class="stat glass"><span>Average confidence</span><b id="resAvg">—</b></div>
-          <div class="stat glass"><span>Highest confidence</span><b id="resHigh">—</b></div>
-          <div class="stat glass"><span>Lowest confidence</span><b id="resLow">—</b></div>
-          <div class="stat glass"><span>Processing time</span><b id="resTime">—</b></div>
-          <div class="stat glass"><span>Image size</span><b id="resSize">—</b></div>
-          <div class="stat glass"><span>Threshold used</span><b id="resThreshold">—</b></div>
+
+          <div class="stat glass">
+            <span>FACES DETECTED</span>
+            <b id="resFaces">—</b>
+          </div>
+
+          <div class="stat glass">
+            <span>AVERAGE CONFIDENCE</span>
+            <b id="resAvg">—</b>
+          </div>
+
+          <div class="stat glass">
+            <span>HIGHEST CONFIDENCE</span>
+            <b id="resHigh">—</b>
+          </div>
+
+          <div class="stat glass">
+            <span>LOWEST CONFIDENCE</span>
+            <b id="resLow">—</b>
+          </div>
+
+          <div class="stat glass">
+            <span>PROCESSING TIME</span>
+            <b id="resTime">—</b>
+          </div>
+
+          <div class="stat glass">
+            <span>IMAGE SIZE</span>
+            <b id="resSize">—</b>
+          </div>
+
+          <div class="stat glass">
+            <span>THRESHOLD USED</span>
+            <b id="resThreshold">—</b>
+          </div>
+
         </div>
 
         <div class="glass card">
+
           <div class="row between">
-            <div class="chips" id="viewModes" role="group" aria-label="View">
-              <button type="button" class="chip" data-view="original">Original</button>
-              <button type="button" class="chip" data-view="annotated">Annotated</button>
-              <button type="button" class="chip active" data-view="split">Side by side</button>
+
+            <div class="chips" id="viewModes" role="group" aria-label="VIEW">
+
+              <button type="button" class="chip" data-view="original">
+                ORIGINAL
+              </button>
+
+              <button type="button" class="chip" data-view="annotated">
+                ANNOTATED
+              </button>
+
+              <button type="button" class="chip active" data-view="split">
+                SIDE BY SIDE
+              </button>
+
             </div>
+
             <div class="row">
-              <button class="btn small" id="zoomOut" type="button" aria-label="Zoom out">−</button>
-              <span class="muted" id="zoomLabel">Fit</span>
-              <button class="btn small" id="zoomIn" type="button" aria-label="Zoom in">+</button>
-              <button class="btn small" id="zoomFit" type="button">Fit to screen</button>
-              <a class="btn small primary" id="downloadBtn" download>Download annotated</a>
+
+              <button class="btn small" id="zoomOut" type="button" aria-label="ZOOM OUT">
+                −
+              </button>
+
+              <span class="muted" id="zoomLabel">FIT</span>
+
+              <button class="btn small" id="zoomIn" type="button" aria-label="ZOOM IN">
+                +
+              </button>
+
+              <button class="btn small" id="zoomFit" type="button">
+                FIT TO SCREEN
+              </button>
+
+              <a class="btn small primary" id="downloadBtn" download>
+                DOWNLOAD ANNOTATED
+              </a>
+
             </div>
+
           </div>
+
           <div class="viewer split-view" id="viewer">
-            <figure data-pane="original"><figcaption>Original</figcaption><div class="scroll"><img id="originalImg" alt="Original image"></div></figure>
-            <figure data-pane="annotated"><figcaption>Annotated</figcaption><div class="scroll"><img id="annotatedImg" alt="Annotated image with numbered face boxes"></div></figure>
+
+            <figure data-pane="original">
+              <figcaption>ORIGINAL</figcaption>
+              <div class="scroll">
+                <img id="originalImg" alt="ORIGINAL IMAGE">
+              </div>
+            </figure>
+
+            <figure data-pane="annotated">
+              <figcaption>ANNOTATED</figcaption>
+              <div class="scroll">
+                <img id="annotatedImg" alt="ANNOTATED IMAGE WITH NUMBERED FACE BOXES">
+              </div>
+            </figure>
+
           </div>
+
         </div>
 
         <div class="glass card">
-          <h3>Individual faces</h3>
-          <p class="muted" id="noFaces" hidden>No faces were found at this threshold. Try a lower one.</p>
+
+          <h3>INDIVIDUAL FACES</h3>
+
+          <p class="muted" id="noFaces" hidden>
+            NO FACES WERE FOUND AT THIS THRESHOLD. TRY A LOWER ONE.
+          </p>
+
           <ol class="faces" id="faceList"></ol>
+
         </div>
+
       </div>
+
     </section>
 
-    <!-- Analytics -->
+    <!-- ANALYTICS -->
     <section class="page" id="page-analytics" hidden>
-      <h2>Analytics</h2>
-      <div class="split">
-        <div class="glass card"><h3>Confidence distribution — current image</h3>
-          <p class="muted" id="distEmpty">Run a detection to see this chart.</p>
-          <div class="chart" hidden><canvas id="distChart" aria-label="Faces per confidence range" role="img"></canvas></div></div>
-        <div class="glass card"><h3>Threshold comparison — current image</h3>
-          <p class="muted" id="compareEmpty">Use “Compare thresholds” on the Detection page.</p>
-          <div class="chart" hidden><canvas id="compareChart" aria-label="Faces detected at each threshold" role="img"></canvas></div>
-          <div class="table-wrap"><table id="compareTable" hidden><thead><tr><th>Threshold</th><th>Faces</th><th>Average</th><th>Highest</th><th>Lowest</th></tr></thead><tbody></tbody></table></div></div>
-        <div class="glass card"><h3>Confidence distribution — all history</h3>
-          <p class="muted" id="histDistEmpty">No saved faces yet.</p>
-          <div class="chart" hidden><canvas id="histDistChart" aria-label="All saved faces per confidence range" role="img"></canvas></div></div>
-        <div class="glass card"><h3>Faces per recent detection</h3>
-          <p class="muted" id="trendEmpty">No detections yet.</p>
-          <div class="chart" hidden><canvas id="trendChart" aria-label="Faces in the latest detections" role="img"></canvas></div></div>
-      </div>
-      <div class="glass card"><h3>Detection statistics</h3><dl class="kv" id="statsList"></dl></div>
-    </section>
 
-    <!-- History -->
-    <section class="page" id="page-history" hidden>
-      <div class="row between"><h2>History</h2><button class="btn danger small" id="deleteAllBtn" type="button">Delete all history</button></div>
+      <h2>ANALYTICS</h2>
+
+      <div class="split">
+
+        <div class="glass card">
+
+          <h3>CONFIDENCE DISTRIBUTION — CURRENT IMAGE</h3>
+
+          <p class="muted" id="distEmpty">
+            RUN A DETECTION TO SEE THIS CHART.
+          </p>
+
+          <div class="chart" hidden>
+            <canvas id="distChart" aria-label="FACES PER CONFIDENCE RANGE" role="img"></canvas>
+          </div>
+
+        </div>
+
+        <div class="glass card">
+
+          <h3>THRESHOLD COMPARISON — CURRENT IMAGE</h3>
+
+          <p class="muted" id="compareEmpty">
+            USE "COMPARE THRESHOLDS" ON THE DETECTION PAGE.
+          </p>
+
+          <div class="chart" hidden>
+            <canvas id="compareChart" aria-label="FACES DETECTED AT EACH THRESHOLD" role="img"></canvas>
+          </div>
+
+          <div class="table-wrap">
+
+            <table id="compareTable" hidden>
+
+              <thead>
+                <tr>
+                  <th>THRESHOLD</th>
+                  <th>FACES</th>
+                  <th>AVERAGE</th>
+                  <th>HIGHEST</th>
+                  <th>LOWEST</th>
+                </tr>
+              </thead>
+
+              <tbody></tbody>
+
+            </table>
+
+          </div>
+
+        </div>
+
+        <div class="glass card">
+
+          <h3>CONFIDENCE DISTRIBUTION — ALL HISTORY</h3>
+
+          <p class="muted" id="histDistEmpty">
+            NO SAVED FACES YET.
+          </p>
+
+          <div class="chart" hidden>
+            <canvas id="histDistChart" aria-label="ALL SAVED FACES PER CONFIDENCE RANGE" role="img"></canvas>
+          </div>
+
+        </div>
+
+        <div class="glass card">
+
+          <h3>FACES PER RECENT DETECTION</h3>
+
+          <p class="muted" id="trendEmpty">
+            NO DETECTIONS YET.
+          </p>
+
+          <div class="chart" hidden>
+            <canvas id="trendChart" aria-label="FACES IN THE LATEST DETECTIONS" role="img"></canvas>
+          </div>
+
+        </div>
+
+      </div>
+
       <div class="glass card">
-        <div class="table-wrap"><table>
-          <thead><tr><th>ID</th><th>File</th><th>Faces</th><th>Avg</th><th>Threshold</th><th>Time</th><th>Date</th><th><span class="sr-only">Actions</span></th></tr></thead>
-          <tbody id="historyBody"></tbody>
-        </table></div>
-        <p class="muted" id="historyEmpty" hidden>No detections saved yet.</p>
-        <div class="row between">
-          <button class="btn small" id="prevPage" type="button">Previous</button>
-          <span class="muted" id="pageLabel"></span>
-          <button class="btn small" id="nextPage" type="button">Next</button>
-        </div>
+
+        <h3>DETECTION STATISTICS</h3>
+
+        <dl class="kv" id="statsList"></dl>
+
       </div>
+
     </section>
 
-    <!-- About -->
-    <section class="page" id="page-about" hidden>
-      <h2>About Model</h2>
-      <div class="split">
-        <div class="glass card"><h3>Loaded model (read from the file)</h3><dl class="kv" id="modelList"></dl></div>
-        <div class="glass card"><h3>Training data (reported by the author)</h3>
-          <dl class="kv">
-            <dt>Architecture</dt><dd>YOLOv8n</dd><dt>Dataset</dt><dd>WIDER FACE</dd>
-            <dt>Training images</dt><dd>12,880</dd><dt>Validation images</dt><dd>3,226</dd>
-            <dt>Face annotations</dt><dd>196,106</dd>
-          </dl>
-          <p class="note">Recall on the validation set is about 59%, so expect missed faces, especially tiny, blurred or hidden ones. This app detects faces; it does not identify anyone.</p>
-        </div>
+    <!-- HISTORY -->
+    <section class="page" id="page-history" hidden>
+
+      <div class="row between">
+
+        <h2>HISTORY</h2>
+
+        <button class="btn danger small" id="deleteAllBtn" type="button">
+          DELETE ALL HISTORY
+        </button>
+
       </div>
+
+      <div class="glass card">
+
+        <div class="table-wrap">
+
+          <table>
+
+            <thead>
+
+              <tr>
+                <th>ID</th>
+                <th>FILE</th>
+                <th>FACES</th>
+                <th>AVG</th>
+                <th>THRESHOLD</th>
+                <th>TIME</th>
+                <th>DATE</th>
+                <th><span class="sr-only">ACTIONS</span></th>
+              </tr>
+
+            </thead>
+
+            <tbody id="historyBody"></tbody>
+
+          </table>
+
+        </div>
+
+        <p class="muted" id="historyEmpty" hidden>
+          NO DETECTIONS SAVED YET.
+        </p>
+
+        <div class="row between">
+
+          <button class="btn small" id="prevPage" type="button">
+            PREVIOUS
+          </button>
+
+          <span class="muted" id="pageLabel"></span>
+
+          <button class="btn small" id="nextPage" type="button">
+            NEXT
+          </button>
+
+        </div>
+
+      </div>
+
     </section>
+
+    <!-- ABOUT MODEL -->
+    <section class="page" id="page-about" hidden>
+
+      <h2>ABOUT MODEL</h2>
+
+      <div class="split">
+
+        <div class="glass card">
+
+          <h3>LOADED MODEL (READ FROM THE FILE)</h3>
+
+          <dl class="kv" id="modelList"></dl>
+
+        </div>
+
+        <div class="glass card">
+
+          <h3>TRAINING DATA (REPORTED BY THE AUTHOR)</h3>
+
+          <dl class="kv">
+
+            <dt>ARCHITECTURE</dt>
+            <dd>YOLOv8n</dd>
+
+            <dt>DATASET</dt>
+            <dd>WIDER FACE</dd>
+
+            <dt>TRAINING IMAGES</dt>
+            <dd>12,880</dd>
+
+            <dt>VALIDATION IMAGES</dt>
+            <dd>3,226</dd>
+
+            <dt>FACE ANNOTATIONS</dt>
+            <dd>196,106</dd>
+
+          </dl>
+
+          <p class="note">
+            RECALL ON THE VALIDATION SET IS ABOUT 59%, SO EXPECT MISSED FACES,
+            ESPECIALLY TINY, BLURRED OR HIDDEN ONES.
+            THIS APP DETECTS FACES; IT DOES NOT IDENTIFY ANYONE.
+          </p>
+
+        </div>
+
+      </div>
+
+    </section>
+
   </main>
 
+  <!-- CONFIRMATION DIALOG -->
   <dialog id="dialog" class="glass">
+
     <h3 id="dialogTitle"></h3>
+
     <div id="dialogBody"></div>
+
     <form method="dialog" class="row end">
-      <button class="btn" value="cancel">Close</button>
-      <button class="btn danger" value="confirm" id="dialogConfirm" hidden>Delete</button>
+
+      <button class="btn" value="cancel">
+        CLOSE
+      </button>
+
+      <button class="btn danger" value="confirm" id="dialogConfirm" hidden>
+        DELETE
+      </button>
+
     </form>
+
   </dialog>
 
+  <!-- SCRIPTS -->
   <script src="{{ url_for('static', filename='assets/chart.umd.js') }}"></script>
   <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
 </body>
+
 </html>
