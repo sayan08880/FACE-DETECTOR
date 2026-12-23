@@ -1,0 +1,16 @@
+# CPU-only PyTorch is installed first (see README / render.yaml) to avoid
+# downloading several GB of CUDA libraries.
+torch==2.16.0
+torchvision==0.29.2
+ultralytics-opencv-headless==8.4.254
+numpy==2.5.3
+opencv-python-headless==5.1.0.95
+pillow==13.0.0
+Flask==3.1.3
+Flask-SQLAlchemy==3.1.1
+Flask-Migrate==4.1.0
+SQLAlchemy==2.1.10
+alembic==1.20.1
+gunicorn==27.0.1
+python-dotenv==1.2.1
+pytest==9.1.1

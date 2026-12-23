@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: ai-face-detector
+    runtime: python
+    # Standard (2 GB) is the safe choice for PyTorch. "free"/"starter" have
+    # 512 MB and may run out of memory - see README.
+    plan: free
+    numInstances: 1
+    buildCommand: >-
+      pip install torch==2.16.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu &&
+      pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: DEVICE
+        value: cpu
+      - key: TORCH_THREADS
+        value: "1"
+      - key: APP_PASSWORD
+        sync: false   # Render asks for it; protects history on a public URL
