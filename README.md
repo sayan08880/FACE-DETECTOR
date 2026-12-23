@@ -2,11 +2,7 @@
 
 A web-based face detection application built with **Python, Flask, YOLOv8n, PyTorch, OpenCV, and SQLite**. It provides a dark Liquid Glass interface for image uploads, face detection, confidence analysis, threshold comparison, and detection history.
 
-> **Important:** This project detects and locates faces. It does not recognise, identify, verify, or track people.
 
-<p align="center">
-  <strong>YOLOv8n · Flask REST API · SQLite · Liquid Glass UI</strong>
-</p>
 
 ---
 
