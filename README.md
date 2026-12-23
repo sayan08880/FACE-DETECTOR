@@ -714,6 +714,7 @@ GitHub: [@sayan08880](https://github.com/sayan08880)
 
 Project: [FACE-DETECTOR](https://github.com/sayan08880/FACE-DETECTOR)
 
-<p align="center">
-  Built with Python, Flask, YOLOv8, and a Liquid Glass interface.
-</p>
+---
+**This Deployment Web page is lock**
+**Username** : sayan
+**Password** : Sayan@DOB
