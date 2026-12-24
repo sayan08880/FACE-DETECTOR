@@ -36,6 +36,9 @@ class Config:
     STORE_FILENAMES = _flag("STORE_FILENAMES")
 
     APP_PASSWORD = os.getenv("APP_PASSWORD", "")  # empty = no login prompt
+    # Empty keeps the bundled Flask UI on same-origin; set this to the Render API URL
+    # when the UI is hosted separately on Cloudflare Pages.
+    API_BASE_URL = os.getenv("API_BASE_URL", "").strip().rstrip("/")
     AUTO_MIGRATE = _flag("AUTO_MIGRATE")
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
