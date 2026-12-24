@@ -5,13 +5,14 @@ const pct = (v) => (v === null || v === undefined ? "—" : `${(v * 100).toFixed
 const secs = (v) => (v === null || v === undefined ? "—" : `${v.toFixed(2)} s`);
 const DEFAULT_THRESHOLD = Math.round(Number(document.body.dataset.defaultThreshold) * 100);
 const MAX_BYTES = Number(document.body.dataset.maxMb) * 1024 * 1024;
+const API_BASE = (window.FACE_API_URL || document.body.dataset.apiBase || "").replace(/\/+$/, "");
 
 // Images exist only here, in browser memory, for this tab's session.
 const state = { file: null, originalUrl: null, annotatedUrl: null, zoom: null, view: "split", page: 1, pages: 1, request: null, epoch: 0 };
 const charts = {};
 
 async function api(path, options) {
-  const response = await fetch(path, options);
+  const response = await fetch(`${API_BASE}${path}`, { credentials: "include", ...options });
   const body = await response.json().catch(() => null);
   if (!body || !response.ok) throw new Error(body?.error?.message || `Request failed (${response.status})`);
   return body;
