@@ -12,7 +12,7 @@ const state = { file: null, originalUrl: null, annotatedUrl: null, zoom: null, v
 const charts = {};
 
 async function api(path, options) {
-  const response = await fetch(`${API_BASE}${path}`, { credentials: "include", ...options });
+  const response = await fetch(`${API_BASE}${path}`, options);
   const body = await response.json().catch(() => null);
   if (!body || !response.ok) throw new Error(body?.error?.message || `Request failed (${response.status})`);
   return body;
