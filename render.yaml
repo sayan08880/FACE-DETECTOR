@@ -18,7 +18,5 @@ services:
         value: cpu
       - key: TORCH_THREADS
         value: "1"
-      - key: APP_PASSWORD
-        sync: false   # Render asks for it; protects history on a public URL
       - key: CORS_ALLOWED_ORIGINS
         sync: false   # Set to the exact https:// URL of the Cloudflare Pages site
