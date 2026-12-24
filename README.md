@@ -85,7 +85,6 @@ A higher threshold is stricter and generally returns fewer detections. A lower t
 - File extension and actual image-format validation.
 - Corrupt-image handling.
 - In-memory upload processing.
-- Optional HTTP Basic Authentication.
 - Security response headers.
 - API responses marked as non-cacheable.
 - Health endpoint for application, model, and database status.
@@ -352,7 +351,6 @@ All settings are optional. Defaults are defined in config.py.
 | MAX_UPLOAD_MB | 10 | Maximum upload size in MB |
 | MAX_IMAGE_PIXELS | 25000000 | Maximum decoded image pixel count |
 | STORE_FILENAMES | false | Whether to save the original filename in history |
-| APP_PASSWORD | empty | Enables HTTP Basic Authentication when set |
 | API_BASE_URL | empty | Render API URL used when the frontend is hosted separately |
 | CORS_ALLOWED_ORIGINS | empty | Comma-separated exact Cloudflare frontend origins |
 | AUTO_MIGRATE | true | Run database migrations at startup |
@@ -617,7 +615,7 @@ The browser code supports a separate Cloudflare Pages frontend. Configure the de
 
 1. On Render, set `CORS_ALLOWED_ORIGINS` to the exact Cloudflare site URL, for example `https://your-site.pages.dev`.
 2. In the Cloudflare-served page, set `window.FACE_API_URL` to the Render service URL before loading `static/js/app.js`, for example `window.FACE_API_URL = "https://your-service.onrender.com"`.
-3. Keep `APP_PASSWORD` set on Render. The frontend sends the browser's authentication credentials over HTTPS.
+3. Leave `APP_PASSWORD` unset. This deployment intentionally has no authentication.
 
 If the Flask template is served directly by Render, leave `API_BASE_URL` empty; same-origin requests continue to work.
 
@@ -645,7 +643,7 @@ The checked-in render.yaml specifies:
 
 **Cold starts:** Free services may spin down after inactivity and take time to wake when a new request arrives.
 
-**Authentication:** Set APP_PASSWORD. Without it, anyone who can access the public URL may be able to view and delete detection history.
+**Authentication:** This deployment does not enable authentication. Anyone who can access the public URL may be able to view and delete detection history.
 
 ## Testing
 
