@@ -616,7 +616,7 @@ The repository includes a render.yaml Blueprint configuration.
 The browser code supports a separate Cloudflare Pages frontend. Configure the deployments as follows:
 
 1. On Render, set `CORS_ALLOWED_ORIGINS` to the exact Cloudflare site URL, for example `https://your-site.pages.dev`.
-2. On the frontend deployment, set `API_BASE_URL` to the Render service URL, for example `https://your-service.onrender.com`.
+2. In the Cloudflare-served page, set `window.FACE_API_URL` to the Render service URL before loading `static/js/app.js`, for example `window.FACE_API_URL = "https://your-service.onrender.com"`.
 3. Keep `APP_PASSWORD` set on Render. The frontend sends the browser's authentication credentials over HTTPS.
 
 If the Flask template is served directly by Render, leave `API_BASE_URL` empty; same-origin requests continue to work.
