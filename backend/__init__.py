@@ -110,12 +110,16 @@ def _register_hooks(app: Flask) -> None:
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "no-referrer"
 
+        connect_sources = ["'self'"]
+        if app.config["API_BASE_URL"]:
+            connect_sources.append(app.config["API_BASE_URL"])
+
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; "
             "img-src 'self' blob: data:; "
             "style-src 'self'; "
             "script-src 'self'; "
-            "connect-src 'self'; "
+            f"connect-src {' '.join(connect_sources)}; "
             "frame-ancestors 'none'"
         )
 
@@ -136,6 +140,7 @@ def _register_hooks(app: Flask) -> None:
                 response.headers["Access-Control-Allow-Headers"] = (
                     "Content-Type"
                 )
+                response.headers["Access-Control-Allow-Credentials"] = "true"
 
                 response.headers["Access-Control-Max-Age"] = "600"
 
