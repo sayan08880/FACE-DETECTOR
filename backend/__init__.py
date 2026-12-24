@@ -140,7 +140,6 @@ def _register_hooks(app: Flask) -> None:
                 response.headers["Access-Control-Allow-Headers"] = (
                     "Content-Type"
                 )
-                response.headers["Access-Control-Allow-Credentials"] = "true"
 
                 response.headers["Access-Control-Max-Age"] = "600"
 
