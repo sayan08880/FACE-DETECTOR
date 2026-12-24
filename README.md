@@ -353,6 +353,8 @@ All settings are optional. Defaults are defined in config.py.
 | MAX_IMAGE_PIXELS | 25000000 | Maximum decoded image pixel count |
 | STORE_FILENAMES | false | Whether to save the original filename in history |
 | APP_PASSWORD | empty | Enables HTTP Basic Authentication when set |
+| API_BASE_URL | empty | Render API URL used when the frontend is hosted separately |
+| CORS_ALLOWED_ORIGINS | empty | Comma-separated exact Cloudflare frontend origins |
 | AUTO_MIGRATE | true | Run database migrations at startup |
 | LOG_LEVEL | INFO | Application logging level |
 
@@ -609,6 +611,16 @@ The repository includes a render.yaml Blueprint configuration.
 7. Deploy and wait for the build and health check.
 8. Open the generated service URL and authenticate.
 
+### Cloudflare Pages frontend
+
+The browser code supports a separate Cloudflare Pages frontend. Configure the deployments as follows:
+
+1. On Render, set `CORS_ALLOWED_ORIGINS` to the exact Cloudflare site URL, for example `https://your-site.pages.dev`.
+2. On the frontend deployment, set `API_BASE_URL` to the Render service URL, for example `https://your-service.onrender.com`.
+3. Keep `APP_PASSWORD` set on Render. The frontend sends the browser's authentication credentials over HTTPS.
+
+If the Flask template is served directly by Render, leave `API_BASE_URL` empty; same-origin requests continue to work.
+
 ### Current Blueprint Configuration
 
 The checked-in render.yaml specifies:
@@ -714,7 +726,3 @@ GitHub: [@sayan08880](https://github.com/sayan08880)
 
 Project: [FACE-DETECTOR](https://github.com/sayan08880/FACE-DETECTOR)
 
----
-**This Deployment Web page is lock**
-**Username** : sayan
-**Password** : Sayan@DOB
