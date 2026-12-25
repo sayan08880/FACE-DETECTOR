@@ -19,4 +19,4 @@ services:
       - key: TORCH_THREADS
         value: "1"
       - key: CORS_ALLOWED_ORIGINS
-        sync: false   # Set to the exact https:// URL of the Cloudflare Pages site
+        value: https://face-detector.dasguptasayan-080.workers.dev

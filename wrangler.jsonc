@@ -1,0 +1,6 @@
+{
+  // Cloudflare Worker that serves the web page. The backend runs on Render.
+  "name": "face-detector",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./frontend" }
+}

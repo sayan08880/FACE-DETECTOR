@@ -8,7 +8,7 @@ import time
 from flask import Flask, Response, g, jsonify, request
 from werkzeug.exceptions import HTTPException
 
-from config import BASE_DIR, Config
+from config import FRONTEND_DIR, Config
 
 from .database import init_database
 from .detector import FaceDetector
@@ -22,8 +22,8 @@ log = logging.getLogger("facedetector")
 def create_app(overrides: dict | None = None) -> Flask:
     app = Flask(
         __name__,
-        template_folder=str(BASE_DIR / "templates"),
-        static_folder=str(BASE_DIR / "static")
+        static_folder=str(FRONTEND_DIR / "static"),
+        static_url_path="/static"
     )
 
     app.config.from_object(Config)
@@ -60,7 +60,7 @@ def create_app(overrides: dict | None = None) -> Flask:
 def _register_hooks(app: Flask) -> None:
     # Exact frontend origins allowed to access the API.
     allowed_origins = {
-        origin.strip()
+        origin.strip().rstrip("/")
         for origin in os.getenv("CORS_ALLOWED_ORIGINS", "").split(",")
         if origin.strip()
     }
@@ -110,16 +110,12 @@ def _register_hooks(app: Flask) -> None:
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "no-referrer"
 
-        connect_sources = ["'self'"]
-        if app.config["API_BASE_URL"]:
-            connect_sources.append(app.config["API_BASE_URL"])
-
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; "
             "img-src 'self' blob: data:; "
             "style-src 'self'; "
             "script-src 'self'; "
-            f"connect-src {' '.join(connect_sources)}; "
+            "connect-src 'self'; "
             "frame-ancestors 'none'"
         )
 

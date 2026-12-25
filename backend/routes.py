@@ -2,8 +2,10 @@
 import logging
 import time
 
-from flask import Blueprint, current_app, jsonify, render_template, request
+from flask import Blueprint, current_app, jsonify, request, send_from_directory
 from sqlalchemy.exc import SQLAlchemyError
+
+from config import FRONTEND_DIR
 
 from . import analytics, database
 from .detector import ModelUnavailableError
@@ -23,7 +25,12 @@ def ok(status: int = 200, **data):
 
 @pages.get("/")
 def index():
-    return render_template("index.html", config=current_app.config)
+    return send_from_directory(FRONTEND_DIR, "index.html")
+
+
+@pages.get("/config.js")
+def frontend_config():
+    return send_from_directory(FRONTEND_DIR, "config.js")
 
 
 @api.errorhandler(SQLAlchemyError)

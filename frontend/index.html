@@ -6,10 +6,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FACEDETECTOR</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="static/css/style.css">
 </head>
 
-<body data-default-threshold="{{ config.DEFAULT_CONFIDENCE }}" data-max-mb="{{ config.MAX_UPLOAD_MB }}" data-api-base="{{ config.API_BASE_URL }}">
+<body data-default-threshold="0.45" data-max-mb="10">
 
   <div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
 
@@ -34,7 +34,9 @@
     <section class="page" id="page-dashboard">
 
       <div class="hero">
-        <p class="eyebrow" id="health">CHECKING SYSTEM</p>
+        <button type="button" class="backend checking" id="backendBtn" aria-live="polite" disabled>
+          <i aria-hidden="true"></i><span id="backendText">CHECKING BACKEND…</span>
+        </button>
 
         <h1>INTELLIGENT FACE DETECTION</h1>
 
@@ -85,7 +87,7 @@
 
             <span id="dropText">
               <strong>DRAG AND DROP AN IMAGE</strong>
-              <em>OR BROWSE · JPG OR PNG, UP TO {{ config.MAX_UPLOAD_MB }} MB</em>
+              <em>OR BROWSE · JPG OR PNG, UP TO 10 MB</em>
             </span>
 
           </label>
@@ -131,11 +133,12 @@
 
           <div class="chips" id="presets" role="group" aria-label="CONFIDENCE PRESETS">
 
-            {% for p in config.CONFIDENCE_PRESETS %}
-            <button type="button" class="chip" data-value="{{ (p * 100) | round | int }}">
-              {{ (p * 100) | round | int }}%
-            </button>
-            {% endfor %}
+            <button type="button" class="chip" data-value="25">25%</button>
+            <button type="button" class="chip" data-value="35">35%</button>
+            <button type="button" class="chip" data-value="45">45%</button>
+            <button type="button" class="chip" data-value="55">55%</button>
+            <button type="button" class="chip" data-value="65">65%</button>
+            <button type="button" class="chip" data-value="75">75%</button>
 
           </div>
 
@@ -157,6 +160,14 @@
 
           </div>
 
+          <ol class="steps" id="steps" hidden>
+            <li data-step="0">BACKEND RESPONSE</li>
+            <li data-step="1">UPLOADING IMAGE</li>
+            <li data-step="2">GENERATING RESULT</li>
+          </ol>
+
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+
           <div class="row">
 
             <button class="btn danger small" id="clearSessionBtn" type="button">
@@ -169,7 +180,6 @@
 
           </div>
 
-          <p class="status" id="status" role="status" aria-live="polite"></p>
 
         </div>
 
@@ -527,8 +537,9 @@
   </dialog>
 
   <!-- SCRIPTS -->
-  <script src="{{ url_for('static', filename='assets/chart.umd.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  <script src="static/assets/chart.umd.js"></script>
+  <script src="config.js"></script>
+  <script src="static/js/app.js"></script>
 
 </body>
 

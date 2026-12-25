@@ -202,16 +202,13 @@ FACE-DETECTOR/
 ├── instance/
 │   └── face_detection.db
 │
-├── templates/
-│   └── index.html
-│
-├── static/
-│   ├── css/
-│   │   └── style.css
-│   ├── js/
-│   │   └── app.js
-│   └── assets/
-│       └── chart.umd.js
+├── frontend/
+│   ├── index.html
+│   ├── config.js
+│   └── static/
+│       ├── css/style.css
+│       ├── js/app.js
+│       └── assets/chart.umd.js
 │
 ├── tests/
 │   └── ...
@@ -235,10 +232,8 @@ FACE-DETECTOR/
 | backend/models.py | SQLAlchemy database models |
 | migrations/ | Alembic database migration scripts |
 | models/best.pt | Trained YOLOv8n checkpoint |
-| templates/ | Flask HTML templates |
-| static/css/ | Frontend styling |
-| static/js/ | Browser-side application logic |
-| static/assets/ | Frontend assets, including Chart.js |
+| frontend/ | Web page, styling, browser logic and Chart.js |
+| frontend/config.js | Render backend URL used by Cloudflare |
 | tests/ | Automated tests |
 | TestImage/ | Project sample images, if included |
 
@@ -351,7 +346,6 @@ All settings are optional. Defaults are defined in config.py.
 | MAX_UPLOAD_MB | 10 | Maximum upload size in MB |
 | MAX_IMAGE_PIXELS | 25000000 | Maximum decoded image pixel count |
 | STORE_FILENAMES | false | Whether to save the original filename in history |
-| API_BASE_URL | empty | Render API URL used when the frontend is hosted separately |
 | CORS_ALLOWED_ORIGINS | empty | Comma-separated exact Cloudflare frontend origins |
 | AUTO_MIGRATE | true | Run database migrations at startup |
 | LOG_LEVEL | INFO | Application logging level |
@@ -605,19 +599,22 @@ The repository includes a render.yaml Blueprint configuration.
 3. Select **New → Blueprint**.
 4. Connect the FACE-DETECTOR repository.
 5. Review the service configuration from render.yaml.
-6. Set a strong APP_PASSWORD when prompted.
+6. Check that CORS_ALLOWED_ORIGINS matches your Cloudflare URL.
 7. Deploy and wait for the build and health check.
-8. Open the generated service URL and authenticate.
+8. Open the generated service URL.
 
-### Cloudflare Pages frontend
+### Cloudflare Workers frontend
 
-The browser code supports a separate Cloudflare Pages frontend. Configure the deployments as follows:
+Live page: https://face-detector.dasguptasayan-080.workers.dev/
+Backend: https://ai-face-detector-iby8.onrender.com
 
-1. On Render, set `CORS_ALLOWED_ORIGINS` to the exact Cloudflare site URL, for example `https://your-site.pages.dev`.
-2. In the Cloudflare-served page, set `window.FACE_API_URL` to the Render service URL before loading `static/js/app.js`, for example `window.FACE_API_URL = "https://your-service.onrender.com"`.
-3. Leave `APP_PASSWORD` unset. This deployment intentionally has no authentication.
+`wrangler.jsonc` tells Cloudflare to serve the `frontend/` folder. Flask on Render serves the same files.
 
-If the Flask template is served directly by Render, leave `API_BASE_URL` empty; same-origin requests continue to work.
+1. Cloudflare build settings: root directory `/`, no build command, deploy command `npx wrangler deploy`.
+2. The backend URL is set in `frontend/config.js`.
+3. On Render, `CORS_ALLOWED_ORIGINS` must be the Worker URL (set in `render.yaml`).
+
+The dashboard button shows **BACKEND CONNECTED** or **BACKEND DISCONNECTED**. Click it when disconnected to reconnect.
 
 ### Current Blueprint Configuration
 
@@ -631,7 +628,7 @@ The checked-in render.yaml specifies:
 - TORCH_THREADS=1.
 - One Gunicorn worker and four threads.
 - Health check at /api/health.
-- APP_PASSWORD supplied as a non-synchronised secret.
+- CORS_ALLOWED_ORIGINS set to the Cloudflare Worker URL.
 
 ### Important Deployment Limitations
 

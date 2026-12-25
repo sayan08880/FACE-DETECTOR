@@ -5,6 +5,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent
+FRONTEND_DIR = BASE_DIR / "frontend"  # served by Flask and by Cloudflare Pages
 load_dotenv(BASE_DIR / ".env")
 
 
@@ -36,9 +37,6 @@ class Config:
     STORE_FILENAMES = _flag("STORE_FILENAMES")
 
     APP_PASSWORD = os.getenv("APP_PASSWORD", "")  # empty = no login prompt
-    # Empty keeps the bundled Flask UI on same-origin; set this to the Render API URL
-    # when the UI is hosted separately on Cloudflare Pages.
-    API_BASE_URL = os.getenv("API_BASE_URL", "").strip().rstrip("/")
     AUTO_MIGRATE = _flag("AUTO_MIGRATE")
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False

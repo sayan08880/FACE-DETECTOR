@@ -5,10 +5,10 @@ const pct = (v) => (v === null || v === undefined ? "—" : `${(v * 100).toFixed
 const secs = (v) => (v === null || v === undefined ? "—" : `${v.toFixed(2)} s`);
 const DEFAULT_THRESHOLD = Math.round(Number(document.body.dataset.defaultThreshold) * 100);
 const MAX_BYTES = Number(document.body.dataset.maxMb) * 1024 * 1024;
-const API_BASE = (window.FACE_API_URL || document.body.dataset.apiBase || "").replace(/\/+$/, "");
+const API_BASE = (window.FACE_API_URL || "").replace(/\/+$/, "");
 
 // Images exist only here, in browser memory, for this tab's session.
-const state = { file: null, originalUrl: null, annotatedUrl: null, zoom: null, view: "split", page: 1, pages: 1, request: null, epoch: 0 };
+const state = { file: null, originalUrl: null, annotatedUrl: null, zoom: null, view: "split", page: 1, pages: 1, request: null, epoch: 0, busy: false };
 const charts = {};
 
 async function api(path, options) {
@@ -32,6 +32,104 @@ function el(tag, text, className) {
 
 function fillKv(list, pairs) {
   list.replaceChildren(...pairs.flatMap(([k, v]) => [el("dt", k), el("dd", String(v ?? "—"))]));
+}
+
+/* ---------- backend connection ---------- */
+const WAKE_LIMIT_MS = 90000; // a sleeping free Render service can take about a minute to wake
+const RETRY_MS = 3000;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+let connecting = null;
+
+function setBackend(mode, text) {
+  const button = $("backendBtn");
+  button.className = `backend ${mode}`;
+  button.disabled = mode !== "disconnected";
+  button.title = mode === "disconnected" ? "Click to reconnect" : "";
+  $("backendText").textContent = text || {
+    connected: "BACKEND CONNECTED",
+    disconnected: "BACKEND DISCONNECTED — CLICK TO RECONNECT",
+    checking: "CHECKING BACKEND…",
+  }[mode];
+}
+
+// One health request. True only when the API, model and database are all working.
+async function ping(timeout = 20000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeout);
+  try {
+    const response = await fetch(`${API_BASE}/api/health`, { cache: "no-store", signal: controller.signal });
+    const body = await response.json();
+    return response.ok && body.success === true;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// Retries until the backend answers or the time limit passes. Callers share one attempt.
+function connect(label = "CONNECTING") {
+  // A Cloudflare page without the Render URL can never connect, so say why at once.
+  if (!API_BASE && /\.(pages|workers)\.dev$/.test(location.hostname)) {
+    setBackend("disconnected", "BACKEND URL NOT SET — EDIT CONFIG.JS");
+    return Promise.resolve(false);
+  }
+  if (connecting) return connecting;
+  const started = Date.now();
+  const tick = () => setBackend("checking", `${label}… ${Math.round((Date.now() - started) / 1000)}s`);
+  tick();
+  const clock = setInterval(tick, 1000);
+  connecting = (async () => {
+    let ok = await ping();
+    while (!ok && Date.now() - started < WAKE_LIMIT_MS) {
+      await sleep(RETRY_MS);
+      ok = await ping();
+    }
+    clearInterval(clock);
+    setBackend(ok ? "connected" : "disconnected");
+    connecting = null;
+    return ok;
+  })();
+  return connecting;
+}
+
+async function reconnect() {
+  if (await connect("RECONNECTING")) route();
+}
+
+// Notice a backend that drops (or comes back) while the page is open.
+async function heartbeat() {
+  if (document.hidden || connecting || state.busy) return;
+  const ok = await ping();
+  if (!connecting && !state.busy) setBackend(ok ? "connected" : "disconnected");
+}
+
+/* ---------- generate progress ---------- */
+function setStep(active, failed = false) {
+  $("steps").hidden = active === null;
+  document.querySelectorAll("#steps li").forEach((li, i) => {
+    li.classList.toggle("done", active !== null && i < active);
+    li.classList.toggle("active", i === active && !failed);
+    li.classList.toggle("failed", i === active && failed);
+  });
+}
+
+function currentStep() {
+  return [...document.querySelectorAll("#steps li")].findIndex((li) => li.matches(".active"));
+}
+
+let stopwatch = null;
+function stopTimer() {
+  clearInterval(stopwatch);
+  stopwatch = null;
+}
+
+function timedStatus(message) {
+  stopTimer();
+  const started = Date.now();
+  const tick = () => setStatus(`${message} ${Math.round((Date.now() - started) / 1000)}s`);
+  tick();
+  stopwatch = setInterval(tick, 1000);
 }
 
 /* ---------- navigation ---------- */
@@ -59,16 +157,18 @@ function selectFile(file) {
   if (file.size > MAX_BYTES) return setStatus(`File is ${formatSize(file.size)}; the limit is ${formatSize(MAX_BYTES)}.`, true);
   clearSession();
   state.file = file;
+  setButtons(false);
   state.originalUrl = URL.createObjectURL(file);
   $("preview").src = state.originalUrl;
   $("preview").hidden = false;
   $("dropText").hidden = true;
   $("fileMeta").textContent = `${file.name} · ${formatSize(file.size)}`;
-  setButtons(false);
-  setStatus("Ready.");
+  setStatus("IMAGE SELECTED. PRESS DETECT FACES.");
 }
 
 function setButtons(busy) {
+  state.busy = busy;
+  $("detectBtn").textContent = busy ? "PLEASE WAIT…" : "DETECT FACES";
   $("detectBtn").disabled = $("compareBtn").disabled = busy || !state.file;
   $("clearImageBtn").disabled = !state.file;
 }
@@ -88,32 +188,58 @@ function upload(path, fields) {
     xhr.upload.onprogress = (e) => {
       if (!e.lengthComputable) return;
       $("progressBar").style.width = `${(e.loaded / e.total) * 100}%`;
-      setStatus(`Uploading… ${Math.round((e.loaded / e.total) * 100)}%`);
+      setStatus(`UPLOADING IMAGE… ${Math.round((e.loaded / e.total) * 100)}%`);
     };
-    xhr.upload.onload = () => { progress.classList.add("busy"); setStatus("Running the model…"); };
+    xhr.upload.onload = () => {
+      progress.classList.add("busy");
+      setStep(2);
+      timedStatus("IMAGE RECEIVED. GENERATING RESULT…");
+    };
     xhr.onload = () => {
       let body = null;
       try { body = JSON.parse(xhr.responseText); } catch { /* not JSON */ }
-      if (xhr.status === 200 && body) resolve(body);
-      else reject(new Error(body?.error?.message || `Request failed (${xhr.status})`));
+      if (xhr.status === 200 && body) return resolve(body);
+      if (body?.error?.message) return reject(new Error(body.error.message));
+      // No JSON error means the hosting layer answered, not the app.
+      if ([502, 503, 504].includes(xhr.status)) setBackend("disconnected");
+      reject(new Error(`Backend failed (${xhr.status}). It may have restarted or run out of memory.`));
     };
-    xhr.onerror = () => reject(new Error("Could not reach the server."));
+    xhr.onerror = () => { setBackend("disconnected"); reject(new Error("Lost connection to the backend.")); };
+    xhr.ontimeout = () => reject(new Error("The backend took too long to answer."));
     xhr.onabort = () => reject(new Error("aborted"));
     xhr.onloadend = () => { if (state.request === xhr) { progress.hidden = true; state.request = null; } };
-    xhr.open("POST", path);
+    xhr.open("POST", `${API_BASE}${path}`); // must include the Render URL
+    xhr.timeout = 180000;
+    setStep(1);
+    setStatus("BACKEND RESPONDED. UPLOADING IMAGE…");
     xhr.send(form);
   });
 }
 
 async function run(task) {
   const epoch = state.epoch;
+  const stale = () => epoch !== state.epoch;
   setButtons(true);
   try {
-    await task(() => epoch !== state.epoch);
+    // Step 1: get a response from the backend before sending the image.
+    setStep(0);
+    timedStatus("WAITING FOR BACKEND RESPONSE…");
+    const online = await connect();
+    if (stale()) return;
+    stopTimer();
+    if (!online) throw new Error("Backend disconnected. Press DETECT FACES to try again.");
+    await task(stale);
   } catch (error) {
-    if (epoch === state.epoch) setStatus(error.message, true);
+    if (!stale()) {
+      stopTimer();
+      setStep(Math.max(0, currentStep()), true);
+      setStatus(error.message, true);
+    }
   } finally {
-    setButtons(false);
+    if (!stale()) {
+      stopTimer();
+      setButtons(false);
+    }
   }
 }
 
@@ -126,16 +252,20 @@ function dataUrlToBlob(dataUrl) {
 const detect = () => run(async (stale) => {
   const body = await upload("/api/detect", { confidence: $("slider").value / 100 });
   if (stale()) return;
+  stopTimer();
+  setStep(3);
   showResults(body);
   const n = body.statistics.total_faces;
-  setStatus(`Found ${n} face${n === 1 ? "" : "s"}.${body.saved_to_history ? "" : " (Could not save to history.)"}`);
+  setStatus(`SUCCESS. FOUND ${n} FACE${n === 1 ? "" : "S"}.${body.saved_to_history ? "" : " (COULD NOT SAVE TO HISTORY.)"}`);
 });
 
 const compare = () => run(async (stale) => {
   const body = await upload("/api/compare", {});
   if (stale()) return;
+  stopTimer();
+  setStep(3);
   showComparison(body.results);
-  setStatus("Comparison ready.");
+  setStatus("SUCCESS. COMPARISON READY.");
   location.hash = "analytics";
 });
 
@@ -258,6 +388,8 @@ function setupPanning() {
 /* ---------- session ---------- */
 function clearSession() {
   state.epoch += 1;
+  stopTimer();
+  setStep(null);
   state.request?.abort();
   state.request = null;
   [state.originalUrl, state.annotatedUrl].forEach((url) => url && URL.revokeObjectURL(url));
@@ -338,15 +470,6 @@ async function loadStatistics() {
     }
   } catch (error) {
     fillKv($("statsList"), [["Error", error.message]]);
-  }
-}
-
-async function loadHealth() {
-  try {
-    await api("/api/health");
-    $("health").textContent = "SYSTEM REDY";
-  } catch {
-    $("health").textContent = "SYSTEM UNAVAILABLE";
   }
 }
 
@@ -461,7 +584,12 @@ window.addEventListener("resize", applyZoom);
 window.addEventListener("hashchange", route);
 window.addEventListener("pagehide", clearSession);
 
+$("backendBtn").onclick = reconnect;
+setInterval(heartbeat, 30000);
+document.addEventListener("visibilitychange", heartbeat);
+
 setupPanning();
 setThreshold(DEFAULT_THRESHOLD);
-loadHealth();
 route();
+// If the first try failed because Render was asleep, this loads the data once it wakes.
+connect().then((ok) => ok && route());
