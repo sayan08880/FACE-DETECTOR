@@ -588,60 +588,6 @@ Image bytes are handled in memory. The original and annotated images are **not w
 
 This reduces persistent storage of face images, but it does not make the application anonymous or risk-free. Images are transmitted to the server for inference and processed in memory. Only process images you have permission to use.
 
-## Render Deployment
-
-The repository includes a render.yaml Blueprint configuration.
-
-### Deployment Steps
-
-1. Push the project to your GitHub repository.
-2. Open the [Render Dashboard](https://dashboard.render.com/).
-3. Select **New → Blueprint**.
-4. Connect the FACE-DETECTOR repository.
-5. Review the service configuration from render.yaml.
-6. Check that CORS_ALLOWED_ORIGINS matches your Cloudflare URL.
-7. Deploy and wait for the build and health check.
-8. Open the generated service URL.
-
-### Cloudflare Workers frontend
-
-Live page: https://face-detector.dasguptasayan-080.workers.dev/
-Backend: https://ai-face-detector-iby8.onrender.com
-
-`wrangler.jsonc` tells Cloudflare to serve the `frontend/` folder. Flask on Render serves the same files.
-
-1. Cloudflare build settings: root directory `/`, no build command, deploy command `npx wrangler deploy`.
-2. The backend URL is set in `frontend/config.js`.
-3. On Render, `CORS_ALLOWED_ORIGINS` must be the Worker URL (set in `render.yaml`).
-
-The dashboard button shows **BACKEND CONNECTED** or **BACKEND DISCONNECTED**. Click it when disconnected to reconnect.
-
-### Current Blueprint Configuration
-
-The checked-in render.yaml specifies:
-
-- Python runtime version 3.13.5.
-- Free web-service plan.
-- One service instance.
-- CPU-only PyTorch installation.
-- DEVICE=cpu.
-- TORCH_THREADS=1.
-- One Gunicorn worker and four threads.
-- Health check at /api/health.
-- CORS_ALLOWED_ORIGINS set to the Cloudflare Worker URL.
-
-### Important Deployment Limitations
-
-**Memory:** PyTorch and the model require substantial memory. Render's Free plan has limited RAM, so the application may fail to build, start, or remain healthy if available memory is insufficient. The Blueprint currently selects Free, but successful operation on that plan is not guaranteed. Use a service with more RAM if it runs out of memory.
-
-**Persistent database:** The current Blueprint does not configure a persistent disk. The SQLite database is stored on the service filesystem and may be lost when the service restarts, is redeployed, or its instance is replaced. For durable history, attach persistent storage on a suitable plan and set DATABASE_PATH to a path on that disk, such as /var/data/face_detection.db.
-
-**Single instance:** Keep one instance and one Gunicorn worker when using this SQLite database. The application uses threads for request handling and a lock around inference. SQLite is not configured here as a multi-instance shared database.
-
-**Cold starts:** Free services may spin down after inactivity and take time to wake when a new request arrives.
-
-**Authentication:** This deployment does not enable authentication. Anyone who can access the public URL may be able to view and delete detection history.
-
 ## Testing
 
 Run the automated test suite from the project root with the virtual environment activated:
